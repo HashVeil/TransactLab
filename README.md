@@ -21,7 +21,6 @@ Instead of learning concepts only through theory, students can create transactio
 
 ## 📚 Core Modules
 
-
 | Module | Description |
 |---|---|
 | 1. Transaction & Schedule Simulator | Create transactions, construct schedules and visualize execution step by step. |
