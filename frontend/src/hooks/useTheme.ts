@@ -1,21 +1,13 @@
-import { useEffect, useState } from 'react'
 
-type Theme = 'light' | 'dark'
+import { useContext } from 'react'
+import { ThemeContext } from '../contexts/ThemeContext'
 
 export function useTheme() {
-  const [theme, setTheme] = useState<Theme>(() => {
-    const savedTheme = localStorage.getItem('theme')
-    return savedTheme === 'dark' ? 'dark' : 'light'
-  })
+  const context = useContext(ThemeContext)
 
-  useEffect(() => {
-    document.documentElement.classList.toggle('dark', theme === 'dark')
-    localStorage.setItem('theme', theme)
-  }, [theme])
-
-  const toggleTheme = () => {
-    setTheme((current) => current === 'light' ? 'dark' : 'light')
+  if (context === undefined) {
+    throw new Error('useTheme must be used within ThemeProvider')
   }
 
-  return { theme, toggleTheme }
+  return context
 }
