@@ -3,39 +3,49 @@ import { useState } from 'react';
 import OperationInput from './OperationInput';
 import type { Operation, Transaction } from '../../types/transaction.types';
 
-function TransactionEditor() {
-  const [transactions, setTransactions] = useState<Transaction[]>([]);
+type TransactionEditorProps = {
+  transactions: Transaction[];
+  setTransactions: React.Dispatch<React.SetStateAction<Transaction[]>>;
+};
+
+function TransactionEditor({
+  transactions,
+  setTransactions,
+}: TransactionEditorProps) {
   const [editingOperation, setEditingOperation] = useState<Operation | null>(null);
   const [error, setError] = useState('');
 
   const isEndingOperation = (operation: Operation) =>
     operation.type === 'COMMIT' || operation.type === 'ABORT';
 
-    const handleAddTransaction = () => {
+  const handleAddTransaction = () => {
     setTransactions((current) => {
-        const nextNumber =
+      const nextNumber =
         current.reduce((max, transaction) => {
-            const number = Number(transaction.id.substring(1));
-            return Number.isNaN(number) ? max : Math.max(max, number);
+          const number = Number(transaction.id.substring(1));
+          return Number.isNaN(number) ? max : Math.max(max, number);
         }, 0) + 1;
 
-        const newTransaction: Transaction = {
+      const newTransaction: Transaction = {
         id: `T${nextNumber}`,
         operations: [],
-        };
+      };
 
-        return [...current, newTransaction];
+      return [...current, newTransaction];
     });
 
     setError('');
-    };
+  };
 
   const handleAddOperation = (operation: Operation) => {
     const transaction = transactions.find(
       (item) => item.id === operation.transactionId
     );
 
-    if (!transaction) return;
+    if (!transaction) {
+      setError('Transaction not found.');
+      return;
+    }
 
     const lastOperation = transaction.operations.at(-1);
 
@@ -63,16 +73,22 @@ function TransactionEditor() {
       (item) => item.id === updatedOperation.transactionId
     );
 
-    if (!transaction) return;
+    if (!transaction) {
+      setError('Transaction not found.');
+      return;
+    }
 
     const operationExists = transaction.operations.some(
-    (operation) => operation.id === updatedOperation.id
+      (operation) => operation.id === updatedOperation.id
     );
 
-    if (!operationExists) return;
+    if (!operationExists) {
+      setError('Operation not found.');
+      return;
+    }
 
     const updatedOperations = transaction.operations.map((operation) =>
-    operation.id === updatedOperation.id ? updatedOperation : operation
+      operation.id === updatedOperation.id ? updatedOperation : operation
     );
 
     const endingIndex = updatedOperations.findIndex(isEndingOperation);
@@ -96,18 +112,18 @@ function TransactionEditor() {
     setEditingOperation(null);
     setError('');
   };
-  
+
   const handleRemoveTransaction = (transactionId: string) => {
-  setTransactions((current) =>
-    current.filter((transaction) => transaction.id !== transactionId)
-  );
+    setTransactions((current) =>
+      current.filter((transaction) => transaction.id !== transactionId)
+    );
 
-  if (editingOperation?.transactionId === transactionId) {
-    setEditingOperation(null);
-  }
+    if (editingOperation?.transactionId === transactionId) {
+      setEditingOperation(null);
+    }
 
-  setError('');
-};
+    setError('');
+  };
 
   const handleRemoveOperation = (
     transactionId: string,
@@ -139,6 +155,7 @@ function TransactionEditor() {
         <h3 className="text-lg font-semibold">Transactions</h3>
 
         <button
+          type="button"
           onClick={handleAddTransaction}
           className="rounded-md bg-blue-600 px-4 py-2 text-white hover:bg-blue-700"
         >
@@ -147,7 +164,9 @@ function TransactionEditor() {
       </div>
 
       {error && (
-        <p className="text-sm text-red-500">{error}</p>
+        <p className="text-sm text-red-500" role="alert">
+          {error}
+        </p>
       )}
 
       {transactions.map((transaction) => (
@@ -159,12 +178,13 @@ function TransactionEditor() {
             <h4 className="font-semibold">{transaction.id}</h4>
 
             <button
-                onClick={() => handleRemoveTransaction(transaction.id)}
-                className="text-red-500 hover:text-red-700"
+              type="button"
+              onClick={() => handleRemoveTransaction(transaction.id)}
+              className="text-red-500 hover:text-red-700"
             >
-                Remove Transaction
+              Remove Transaction
             </button>
-            </div>
+          </div>
 
           <OperationInput
             transactionId={transaction.id}
@@ -191,6 +211,7 @@ function TransactionEditor() {
 
               <div className="flex gap-3">
                 <button
+                  type="button"
                   onClick={() => {
                     setEditingOperation(operation);
                     setError('');
@@ -201,6 +222,7 @@ function TransactionEditor() {
                 </button>
 
                 <button
+                  type="button"
                   onClick={() =>
                     handleRemoveOperation(transaction.id, operation.id)
                   }

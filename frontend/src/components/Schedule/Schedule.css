@@ -1,0 +1,125 @@
+
+.schedule-timeline {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.schedule-timeline__list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.schedule-timeline__item {
+  width: 100%;
+}
+
+.schedule-operation {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--background);
+  transition: background-color 0.2s, border-color 0.2s;
+}
+
+.schedule-operation__step {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  font-size: 13px;
+  font-weight: 600;
+  background: var(--border);
+}
+
+.schedule-operation__transaction {
+  font-weight: 600;
+  min-width: 35px;
+}
+
+.schedule-operation__label {
+  flex: 1;
+  font-family: monospace;
+  font-size: 14px;
+}
+
+.schedule-operation__status {
+  font-size: 12px;
+  text-transform: capitalize;
+  color: var(--muted);
+}
+
+.schedule-operation--completed {
+  border-color: #16a34a;
+  background: rgba(22, 163, 74, 0.08);
+}
+
+.schedule-operation--completed .schedule-operation__step {
+  background: #16a34a;
+  color: white;
+}
+
+.schedule-operation--current {
+  border-color: #2563eb;
+  background: rgba(37, 99, 235, 0.08);
+}
+
+.schedule-operation--current .schedule-operation__step {
+  background: #2563eb;
+  color: white;
+}
+
+.schedule-operation--pending {
+  opacity: 0.65;
+}
+
+.schedule-timeline__empty {
+  padding: 20px;
+  border: 1px dashed var(--border);
+  border-radius: 8px;
+  color: var(--muted);
+  text-align: center;
+}
+
+.execution-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.execution-controls button {
+  padding: 8px 16px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--background);
+  color: var(--foreground);
+  cursor: pointer;
+}
+
+.execution-controls button:hover:not(:disabled) {
+  background: var(--border);
+}
+
+.execution-controls button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+@media (max-width: 600px) {
+  .schedule-operation {
+    gap: 10px;
+    padding: 12px;
+  }
+
+  .schedule-operation__status {
+    display: none;
+  }
+}
