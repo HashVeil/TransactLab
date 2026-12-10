@@ -1,18 +1,29 @@
 
-import { useState } from 'react';
+import {
+  useState,
+  type Dispatch,
+  type SetStateAction,
+} from 'react';
+
 import OperationInput from './OperationInput';
-import type { Operation, Transaction } from '../../types/transaction.types';
+
+import type {
+  Operation,
+  Transaction,
+} from '../../types/transaction.types';
 
 type TransactionEditorProps = {
   transactions: Transaction[];
-  setTransactions: React.Dispatch<React.SetStateAction<Transaction[]>>;
+  setTransactions: Dispatch<SetStateAction<Transaction[]>>;
 };
 
 function TransactionEditor({
   transactions,
   setTransactions,
 }: TransactionEditorProps) {
-  const [editingOperation, setEditingOperation] = useState<Operation | null>(null);
+  const [editingOperation, setEditingOperation] =
+    useState<Operation | null>(null);
+
   const [error, setError] = useState('');
 
   const isEndingOperation = (operation: Operation) =>
@@ -42,10 +53,7 @@ function TransactionEditor({
       (item) => item.id === operation.transactionId
     );
 
-    if (!transaction) {
-      setError('Transaction not found.');
-      return;
-    }
+    if (!transaction) return;
 
     const lastOperation = transaction.operations.at(-1);
 
@@ -73,19 +81,13 @@ function TransactionEditor({
       (item) => item.id === updatedOperation.transactionId
     );
 
-    if (!transaction) {
-      setError('Transaction not found.');
-      return;
-    }
+    if (!transaction) return;
 
     const operationExists = transaction.operations.some(
       (operation) => operation.id === updatedOperation.id
     );
 
-    if (!operationExists) {
-      setError('Operation not found.');
-      return;
-    }
+    if (!operationExists) return;
 
     const updatedOperations = transaction.operations.map((operation) =>
       operation.id === updatedOperation.id ? updatedOperation : operation
