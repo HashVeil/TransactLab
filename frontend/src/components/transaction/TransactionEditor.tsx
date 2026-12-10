@@ -65,8 +65,14 @@ function TransactionEditor() {
 
     if (!transaction) return;
 
+    const operationExists = transaction.operations.some(
+    (operation) => operation.id === updatedOperation.id
+    );
+
+    if (!operationExists) return;
+
     const updatedOperations = transaction.operations.map((operation) =>
-      operation.id === updatedOperation.id ? updatedOperation : operation
+    operation.id === updatedOperation.id ? updatedOperation : operation
     );
 
     const endingIndex = updatedOperations.findIndex(isEndingOperation);
