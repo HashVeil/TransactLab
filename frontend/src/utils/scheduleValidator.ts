@@ -12,7 +12,7 @@ const isEndingOperation = (operation: Operation): boolean =>
 
 const operationsMatch = (
   first: Operation,
-  second: Operation
+  second: Operation,
 ): boolean => {
   if (
     first.id !== second.id ||
@@ -34,9 +34,10 @@ const operationsMatch = (
 
 export function validateSchedule(
   schedule: Schedule,
-  transactions: Transaction[]
+  transactions: Transaction[],
 ): ScheduleValidationResult {
   const errors: string[] = [];
+
   const addError = (message: string) => {
     if (!errors.includes(message)) {
       errors.push(message);
@@ -93,7 +94,7 @@ export function validateSchedule(
     }
 
     const endingIndex = transaction.operations.findIndex(
-      isEndingOperation
+      isEndingOperation,
     );
 
     if (
@@ -101,7 +102,7 @@ export function validateSchedule(
       endingIndex !== transaction.operations.length - 1
     ) {
       addError(
-        `${transaction.id} has operations after COMMIT or ABORT.`
+        `${transaction.id} has operations after COMMIT or ABORT.`,
       );
     }
 
@@ -117,7 +118,7 @@ export function validateSchedule(
 
       if (operation.transactionId !== transaction.id) {
         addError(
-          `Operation ${operation.id} has an incorrect transaction ID.`
+          `Operation ${operation.id} has an incorrect transaction ID.`,
         );
       }
 
@@ -130,13 +131,8 @@ export function validateSchedule(
     }
   }
 
-  // Track operation IDs and execution order.
+  // Check schedule operations without enforcing transaction order.
   const seenOperationIds = new Set<string>();
-  const nextOperationIndex = new Map<string, number>();
-
-  for (const transaction of transactions) {
-    nextOperationIndex.set(transaction.id, 0);
-  }
 
   for (const operation of schedule.operations) {
     if (!operation || !operation.id || !operation.transactionId) {
@@ -157,7 +153,7 @@ export function validateSchedule(
 
     if (!transaction) {
       addError(
-        `Operation ${operation.id} belongs to an unknown transaction.`
+        `Operation ${operation.id} belongs to an unknown transaction.`,
       );
       continue;
     }
@@ -167,43 +163,31 @@ export function validateSchedule(
 
     if (!originalOperation) {
       addError(
-        `Operation ${operation.id} does not exist in its original transaction.`
+        `Operation ${operation.id} does not exist in its original transaction.`,
       );
       continue;
     }
 
-    // Prevent an operation from being changed during schedule construction.
+    // Check that the operation has not been modified.
     if (!operationsMatch(operation, originalOperation)) {
       addError(
-        `Operation ${operation.id} does not match its original definition.`
+        `Operation ${operation.id} does not match its original definition.`,
       );
-      continue;
     }
-
-    // Preserve the original order within each transaction.
-    const expectedIndex = nextOperationIndex.get(transaction.id) ?? 0;
-    const expectedOperation = transaction.operations[expectedIndex];
-
-    if (!expectedOperation || expectedOperation.id !== operation.id) {
-      addError(
-        `${transaction.id} operations are not in their original order.`
-      );
-      continue;
-    }
-
-    nextOperationIndex.set(transaction.id, expectedIndex + 1);
   }
 
   // Ensure every original operation appears in the schedule.
-  for (const transaction of transactions) {
-    const includedCount = nextOperationIndex.get(transaction.id) ?? 0;
+ for (const transaction of transactions) {
+  const hasMissingOperation = transaction.operations.some(
+    (operation) => !seenOperationIds.has(operation.id),
+  );
 
-    if (includedCount !== transaction.operations.length) {
-      addError(
-        `${transaction.id} is missing one or more operations from the schedule.`
-      );
-    }
+  if (hasMissingOperation) {
+    addError(
+      `${transaction.id} is missing one or more operations from the schedule.`,
+    );
   }
+}
 
   return {
     valid: errors.length === 0,

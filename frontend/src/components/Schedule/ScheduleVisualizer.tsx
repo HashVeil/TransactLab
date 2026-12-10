@@ -1,25 +1,33 @@
 
 import { useCallback, useEffect, useState } from 'react';
-import type { Operation } from '../../types/transaction.types';
+import type {
+  Operation,
+  Transaction,
+} from '../../types/transaction.types';
 import ScheduleTimeline from './ScheduleTimeline';
 import ExecutionControls from './ExecutionControls';
+import TransactionStateVisualizer from './TransactionStateVisualizer';
 import './Schedule.css';
 
 type ScheduleVisualizerProps = {
   operations: Operation[];
+  transactions: Transaction[];
 };
 
 function ScheduleVisualizer({
   operations,
+  transactions,
 }: ScheduleVisualizerProps) {
   const [completedSteps, setCompletedSteps] = useState(0);
 
-  // Handle unexpected or empty schedule input safely.
   const safeOperations = Array.isArray(operations)
     ? operations
     : [];
 
-  // Keep progress within the schedule boundaries.
+  const safeTransactions = Array.isArray(transactions)
+    ? transactions
+    : [];
+
   const safeCompletedSteps = Number.isFinite(completedSteps)
     ? Math.min(
         Math.max(Math.trunc(completedSteps), 0),
@@ -34,13 +42,13 @@ function ScheduleVisualizer({
 
   const handleNext = useCallback(() => {
     setCompletedSteps((current) =>
-      Math.min(current + 1, safeOperations.length)
+      Math.min(current + 1, safeOperations.length),
     );
   }, [safeOperations.length]);
 
   const handlePrevious = useCallback(() => {
     setCompletedSteps((current) =>
-      Math.max(current - 1, 0)
+      Math.max(current - 1, 0),
     );
   }, []);
 
@@ -82,6 +90,14 @@ function ScheduleVisualizer({
         completedSteps={safeCompletedSteps}
       />
 
+      {/* Transaction State Visualization */}
+      <TransactionStateVisualizer
+        transactions={safeTransactions}
+        scheduleOperations={safeOperations}
+        completedSteps={safeCompletedSteps}
+      />
+
+      {/* Execution Controls */}
       <div className="rounded-lg border border-[var(--border)] p-4 space-y-3">
         <div className="flex items-center justify-between">
           <h3 className="font-semibold">
