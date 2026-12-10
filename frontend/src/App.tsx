@@ -56,8 +56,9 @@ function App() {
 
               {schedule && (
                 <ScheduleVisualizer
-                  operations={schedule.operations}
-                />
+  operations={schedule.operations}
+  transactions={transactions}
+/>
               )}
             </div>
           ) : (

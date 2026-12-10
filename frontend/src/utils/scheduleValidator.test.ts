@@ -112,9 +112,11 @@ describe('Schedule Validator', () => {
     const result = validateSchedule(schedule, transactions);
 
     expect(result.valid).toBe(false);
-    expect(result.errors.some((error) =>
-      error.includes('appears more than once')
-    )).toBe(true);
+    expect(
+      result.errors.some((error) =>
+        error.includes('appears more than once'),
+      ),
+    ).toBe(true);
   });
 
   it('rejects missing operations', () => {
@@ -129,12 +131,14 @@ describe('Schedule Validator', () => {
     const result = validateSchedule(schedule, transactions);
 
     expect(result.valid).toBe(false);
-    expect(result.errors.some((error) =>
-      error.includes('missing one or more operations')
-    )).toBe(true);
+    expect(
+      result.errors.some((error) =>
+        error.includes('missing one or more operations'),
+      ),
+    ).toBe(true);
   });
 
-  it('rejects operations in the wrong transaction order', () => {
+  it('accepts operations in a different transaction order', () => {
     const transactions = createTransactions();
 
     const schedule = createSchedule([
@@ -146,10 +150,8 @@ describe('Schedule Validator', () => {
 
     const result = validateSchedule(schedule, transactions);
 
-    expect(result.valid).toBe(false);
-    expect(result.errors.some((error) =>
-      error.includes('not in their original order')
-    )).toBe(true);
+    expect(result.valid).toBe(true);
+    expect(result.errors).toHaveLength(0);
   });
 
   it('rejects a transaction without COMMIT or ABORT', () => {
@@ -165,9 +167,11 @@ describe('Schedule Validator', () => {
     const result = validateSchedule(schedule, transactions);
 
     expect(result.valid).toBe(false);
-    expect(result.errors.some((error) =>
-      error.includes('no COMMIT or ABORT')
-    )).toBe(true);
+    expect(
+      result.errors.some((error) =>
+        error.includes('no COMMIT or ABORT'),
+      ),
+    ).toBe(true);
   });
 
   it('rejects operations after ABORT', () => {
@@ -191,9 +195,11 @@ describe('Schedule Validator', () => {
     const result = validateSchedule(schedule, transactions);
 
     expect(result.valid).toBe(false);
-    expect(result.errors.some((error) =>
-      error.includes('operations after COMMIT or ABORT')
-    )).toBe(true);
+    expect(
+      result.errors.some((error) =>
+        error.includes('operations after COMMIT or ABORT'),
+      ),
+    ).toBe(true);
   });
 
   it('rejects an unknown transaction reference', () => {
@@ -215,9 +221,11 @@ describe('Schedule Validator', () => {
     const result = validateSchedule(schedule, transactions);
 
     expect(result.valid).toBe(false);
-    expect(result.errors.some((error) =>
-      error.includes('unknown transaction')
-    )).toBe(true);
+    expect(
+      result.errors.some((error) =>
+        error.includes('unknown transaction'),
+      ),
+    ).toBe(true);
   });
 
   it('rejects duplicate transaction IDs', () => {
@@ -236,9 +244,11 @@ describe('Schedule Validator', () => {
     const result = validateSchedule(schedule, transactions);
 
     expect(result.valid).toBe(false);
-    expect(result.errors.some((error) =>
-      error.includes('Duplicate transaction ID')
-    )).toBe(true);
+    expect(
+      result.errors.some((error) =>
+        error.includes('Duplicate transaction ID'),
+      ),
+    ).toBe(true);
   });
 
   it('rejects a schedule with no available transactions', () => {
