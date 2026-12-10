@@ -27,12 +27,10 @@ function OperationInput({
     if (editingOperation) {
       setType(editingOperation.type);
 
-      if (
-        editingOperation.type === 'READ' ||
-        editingOperation.type === 'WRITE'
-      ) {
+      if (editingOperation.type === 'READ' || editingOperation.type === 'WRITE') {
         setVariable(editingOperation.variable);
-      } else {
+      }
+      else {
         setVariable('');
       }
     } else {
@@ -41,11 +39,11 @@ function OperationInput({
     }
   }, [editingOperation]);
 
-    const handleSubmit = () => {
+  const handleSubmit = () => {
     if (type === 'READ' || type === 'WRITE') {
-        if (!isValidVariable) {
+      if (!isValidVariable) {
         return;
-        }
+      }
     }
 
     const operationId = editingOperation?.id ?? crypto.randomUUID();
@@ -53,29 +51,29 @@ function OperationInput({
     let operation: Operation;
 
     if (type === 'READ' || type === 'WRITE') {
-        operation = {
+      operation = {
         id: operationId,
         transactionId,
         type,
         variable: variable.trim().toUpperCase(),
-        };
+      };
     } else {
-        operation = {
+      operation = {
         id: operationId,
         transactionId,
         type,
-        };
+      };
     }
 
     if (editingOperation && onUpdateOperation) {
-        onUpdateOperation(operation);
+      onUpdateOperation(operation);
     } else {
-        onAddOperation(operation);
+      onAddOperation(operation);
     }
 
     setVariable('');
     setType('READ');
-    };
+  };
 
   const handleCancel = () => {
     setVariable('');
@@ -99,25 +97,25 @@ function OperationInput({
         <option value="ABORT">ABORT</option>
       </select>
 
-        {requiresVariable && (
+      {requiresVariable && (
         <div className="flex-1">
-            <input
+          <input
             type="text"
             value={variable}
             onChange={(event) => setVariable(event.target.value)}
             placeholder="Variable (e.g. A)"
             className="w-full min-w-0 rounded-md border border-[var(--border)] bg-[var(--card)] p-2"
-            />
+          />
 
-            {variable.trim() && !isValidVariable && (
+          {variable.trim() && !isValidVariable && (
             <p className="mt-1 text-sm text-red-500">
-                Use letters, numbers and underscores. Must start with a letter or underscore.
+              Use letters, numbers and underscores. Must start with a letter or underscore.
             </p>
-            )}
+          )}
         </div>
-        )}
+      )}
 
-      
+
 
       <button
         type="button"
