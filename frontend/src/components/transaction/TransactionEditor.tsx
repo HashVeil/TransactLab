@@ -11,24 +11,24 @@ function TransactionEditor() {
   const isEndingOperation = (operation: Operation) =>
     operation.type === 'COMMIT' || operation.type === 'ABORT';
 
-    const handleAddTransaction = () => {
+  const handleAddTransaction = () => {
     setTransactions((current) => {
-        const nextNumber =
+      const nextNumber =
         current.reduce((max, transaction) => {
-            const number = Number(transaction.id.substring(1));
-            return Number.isNaN(number) ? max : Math.max(max, number);
+          const number = Number(transaction.id.substring(1));
+          return Number.isNaN(number) ? max : Math.max(max, number);
         }, 0) + 1;
 
-        const newTransaction: Transaction = {
+      const newTransaction: Transaction = {
         id: `T${nextNumber}`,
         operations: [],
-        };
+      };
 
-        return [...current, newTransaction];
+      return [...current, newTransaction];
     });
 
     setError('');
-    };
+  };
 
   const handleAddOperation = (operation: Operation) => {
     const transaction = transactions.find(
@@ -48,9 +48,9 @@ function TransactionEditor() {
       current.map((item) =>
         item.id === operation.transactionId
           ? {
-              ...item,
-              operations: [...item.operations, operation],
-            }
+            ...item,
+            operations: [...item.operations, operation],
+          }
           : item
       )
     );
@@ -66,13 +66,13 @@ function TransactionEditor() {
     if (!transaction) return;
 
     const operationExists = transaction.operations.some(
-    (operation) => operation.id === updatedOperation.id
+      (operation) => operation.id === updatedOperation.id
     );
 
     if (!operationExists) return;
 
     const updatedOperations = transaction.operations.map((operation) =>
-    operation.id === updatedOperation.id ? updatedOperation : operation
+      operation.id === updatedOperation.id ? updatedOperation : operation
     );
 
     const endingIndex = updatedOperations.findIndex(isEndingOperation);
@@ -96,18 +96,18 @@ function TransactionEditor() {
     setEditingOperation(null);
     setError('');
   };
-  
+
   const handleRemoveTransaction = (transactionId: string) => {
-  setTransactions((current) =>
-    current.filter((transaction) => transaction.id !== transactionId)
-  );
+    setTransactions((current) =>
+      current.filter((transaction) => transaction.id !== transactionId)
+    );
 
-  if (editingOperation?.transactionId === transactionId) {
-    setEditingOperation(null);
-  }
+    if (editingOperation?.transactionId === transactionId) {
+      setEditingOperation(null);
+    }
 
-  setError('');
-};
+    setError('');
+  };
 
   const handleRemoveOperation = (
     transactionId: string,
@@ -117,11 +117,11 @@ function TransactionEditor() {
       current.map((transaction) =>
         transaction.id === transactionId
           ? {
-              ...transaction,
-              operations: transaction.operations.filter(
-                (operation) => operation.id !== operationId
-              ),
-            }
+            ...transaction,
+            operations: transaction.operations.filter(
+              (operation) => operation.id !== operationId
+            ),
+          }
           : transaction
       )
     );
@@ -159,12 +159,12 @@ function TransactionEditor() {
             <h4 className="font-semibold">{transaction.id}</h4>
 
             <button
-                onClick={() => handleRemoveTransaction(transaction.id)}
-                className="text-red-500 hover:text-red-700"
+              onClick={() => handleRemoveTransaction(transaction.id)}
+              className="text-red-500 hover:text-red-700"
             >
-                Remove Transaction
+              Remove Transaction
             </button>
-            </div>
+          </div>
 
           <OperationInput
             transactionId={transaction.id}
