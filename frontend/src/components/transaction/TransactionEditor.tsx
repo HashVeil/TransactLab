@@ -1,11 +1,29 @@
 
-import { useState } from 'react';
-import OperationInput from './OperationInput';
-import type { Operation, Transaction } from '../../types/transaction.types';
+import {
+  useState,
+  type Dispatch,
+  type SetStateAction,
+} from 'react';
 
-function TransactionEditor() {
-  const [transactions, setTransactions] = useState<Transaction[]>([]);
-  const [editingOperation, setEditingOperation] = useState<Operation | null>(null);
+import OperationInput from './OperationInput';
+
+import type {
+  Operation,
+  Transaction,
+} from '../../types/transaction.types';
+
+type TransactionEditorProps = {
+  transactions: Transaction[];
+  setTransactions: Dispatch<SetStateAction<Transaction[]>>;
+};
+
+function TransactionEditor({
+  transactions,
+  setTransactions,
+}: TransactionEditorProps) {
+  const [editingOperation, setEditingOperation] =
+    useState<Operation | null>(null);
+
   const [error, setError] = useState('');
 
   const isEndingOperation = (operation: Operation) =>
@@ -48,9 +66,9 @@ function TransactionEditor() {
       current.map((item) =>
         item.id === operation.transactionId
           ? {
-            ...item,
-            operations: [...item.operations, operation],
-          }
+              ...item,
+              operations: [...item.operations, operation],
+            }
           : item
       )
     );
@@ -117,11 +135,11 @@ function TransactionEditor() {
       current.map((transaction) =>
         transaction.id === transactionId
           ? {
-            ...transaction,
-            operations: transaction.operations.filter(
-              (operation) => operation.id !== operationId
-            ),
-          }
+              ...transaction,
+              operations: transaction.operations.filter(
+                (operation) => operation.id !== operationId
+              ),
+            }
           : transaction
       )
     );
@@ -139,6 +157,7 @@ function TransactionEditor() {
         <h3 className="text-lg font-semibold">Transactions</h3>
 
         <button
+          type="button"
           onClick={handleAddTransaction}
           className="rounded-md bg-blue-600 px-4 py-2 text-white hover:bg-blue-700"
         >
@@ -147,7 +166,9 @@ function TransactionEditor() {
       </div>
 
       {error && (
-        <p className="text-sm text-red-500">{error}</p>
+        <p className="text-sm text-red-500" role="alert">
+          {error}
+        </p>
       )}
 
       {transactions.map((transaction) => (
@@ -159,6 +180,7 @@ function TransactionEditor() {
             <h4 className="font-semibold">{transaction.id}</h4>
 
             <button
+              type="button"
               onClick={() => handleRemoveTransaction(transaction.id)}
               className="text-red-500 hover:text-red-700"
             >
@@ -191,6 +213,7 @@ function TransactionEditor() {
 
               <div className="flex gap-3">
                 <button
+                  type="button"
                   onClick={() => {
                     setEditingOperation(operation);
                     setError('');
@@ -201,6 +224,7 @@ function TransactionEditor() {
                 </button>
 
                 <button
+                  type="button"
                   onClick={() =>
                     handleRemoveOperation(transaction.id, operation.id)
                   }
