@@ -1,13 +1,17 @@
-export type ConflictType = 'RW' | 'WR' | 'WW';
+export type {
+  Conflict,
+  ConflictType,
+} from '../algorithms/serializability/conflictDetection';
 
-export type Conflict = {
-  id: string;
-  type: ConflictType;
-  variable: string;
-  fromTransactionId: string;
-  toTransactionId: string;
-  earlierOperationId: string;
-  laterOperationId: string;
-  earlierPosition: number;
-  laterPosition: number;
-};
+export type {
+  PrecedenceEdge,
+  PrecedenceGraph,
+} from '../algorithms/serializability/precedenceGraph';
+
+export type {
+  CycleDetectionResult,
+} from '../algorithms/serializability/cycleDetection';
+
+export type {
+  SerializabilityAnalysisResult,
+} from '../algorithms/serializability/serializability';
